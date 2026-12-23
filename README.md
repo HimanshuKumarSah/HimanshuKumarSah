@@ -1,6 +1,5 @@
 ## Hi there! 👋 
 My name Himanshu, <br>
-RHCSA | ISC² CC. Linux, detection engineering, and secure systems. Building SIEM labs and security tooling.
 I am a full time CS and Cyber Security student by day, and a freelance video editor, and a night owl coder 🦉. <br>
 _(Fun fact: Owls are far sighted, they can't see the things near them clearly 🤯)_
 
