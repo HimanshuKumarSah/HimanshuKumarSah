@@ -15,3 +15,51 @@ jobs:
         with:
           CREDLY_USER: himanshu-sah.508fe143 # Uses your GitHub username
           NUMBER_LAST_BADGES: 10 # Show last 10 badges (0 = all)
+
+      # Credly serves 600x600 images regardless of the /size/... path in the
+      # URL, so the markdown badges generated above render huge. Re-write them
+      # as fixed-width HTML so the profile keeps looking right after re-runs.
+      - name: Checkout updated README
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # the action may have just pushed a commit
+
+      - name: Constrain badge image sizes
+        run: |
+          python3 - <<'PY'
+          import re
+          import pathlib
+
+          path = pathlib.Path("README.md")
+          text = path.read_text(encoding="utf-8")
+          start = "<!--START_SECTION:badges-->"
+          end = "<!--END_SECTION:badges-->"
+          i, j = text.find(start), text.find(end)
+          if i == -1 or j == -1:
+              print("badges section not found; nothing to do")
+              raise SystemExit(0)
+
+          section = text[i + len(start):j]
+          fixed = re.sub(
+              r"\[!\[([^\]]*)\]\(([^)]+)\)\]\(([^)]+)\)",
+              lambda m: (
+                  f'<a href="{m.group(3)}">'
+                  f'<img src="{m.group(2)}" width="150" alt="{m.group(1)}"></a>'
+              ),
+              section,
+          )
+          path.write_text(text[:i + len(start)] + fixed + text[j:], encoding="utf-8")
+          print("constrained badge widths inside the badges section")
+          PY
+
+      - name: Commit constrained badges
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if git diff --cached --quiet; then
+            echo "README already constrained; nothing to commit"
+          else
+            git commit -m "Constrain badge image sizes"
+            git push
+          fi
